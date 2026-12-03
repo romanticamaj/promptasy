@@ -18,7 +18,7 @@ export function createIntro({ onDismiss }) {
     <div class="intro__card">
       <div class="intro__scroll" data-intro-scroll>
       <p class="intro__eyebrow">Promptasy — Foundations</p>
-      <h1 class="intro__title">高原上的第一課</h1>
+      <h2 class="intro__title">高原上的第一課</h2>
       <p class="intro__lead">
         你是一名旅人。這座高原上的居民都在等一段「講得夠清楚的話」。
         走到發光的石座旁，按 <kbd>E</kbd> 打開 Prompt 主控台，寫下你的 prompt 去解決他們的問題。

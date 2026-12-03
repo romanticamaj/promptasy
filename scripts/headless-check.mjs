@@ -228,10 +228,13 @@ async function main() {
   }
 
   console.log(`▸ dev server  http://127.0.0.1:${DEV_PORT}`);
-  const dev = spawn('npx', ['vite', '--port', String(DEV_PORT), '--strictPort'], {
+  // 直接用 node 跑 vite 的 bin（不經 npx）：Windows 上 spawn('npx') 會 ENOENT。
+  const viteBin = join(root, 'node_modules', 'vite', 'bin', 'vite.js');
+  const dev = spawn(process.execPath, [viteBin, '--port', String(DEV_PORT), '--strictPort'], {
     cwd: root,
     stdio: ['ignore', 'pipe', 'pipe'],
-    detached: true, // 自成一個 process group → 收尾時可以整組殺掉，不留孤兒 dev server
+    // 自成一個 process group → 收尾時可以整組殺掉，不留孤兒 dev server（Windows 沒有 process group）
+    detached: process.platform !== 'win32',
   });
   children.push(dev);
   dev.stderr.on('data', (d) => {
