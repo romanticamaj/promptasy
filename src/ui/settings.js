@@ -96,6 +96,11 @@ export function createSettings({
           <span class="muted">序章「喚醒神諭」：三堂實作課，每一堂都附得出官方出處，隨時可跳過。</span>
         </section>
 
+        <section class="settings__row">
+          <label>關於這個遊戲</label>
+          <a class="src" href="https://www.garyhsieh.com/habits/promptasy" target="_blank" rel="noopener">它怎麼用 Claude Code 做出來 ↗</a>
+        </section>
+
         <hr class="rule" />
 
         <section class="settings__stats">
