@@ -1466,8 +1466,10 @@ export function createAudio({ volume = 0.5, muted = false, region = 'foundations
   }
 
   /** 使用者手勢之後才開始抓檔案：當區配樂與音效先，鄰區配樂排在後面慢慢抓。 */
+  let filesBegun = false;
   function beginLoading() {
-    if (!filesEnabled || !canFetch()) return;
+    if (filesBegun || !filesEnabled || !canFetch()) return;
+    filesBegun = true;
     for (const file of AUDIO_MANIFEST.sfx) want(file, 1);
     requestBgm(currentRegion, 4.5);
     prefetchNeighbors();
@@ -1637,23 +1639,32 @@ export function createAudio({ volume = 0.5, muted = false, region = 'foundations
     titleIntro() {
       if (started) return;
       currentRegion = 'title';
-      this.start();
+      // 標題畫面是載入時就呼叫的，還沒有使用者手勢：只建音訊圖，檔案等手勢再抓。
+      // （原本這裡直接 start()，開場曲 3.2 MB 加十幾支音效在第一個畫面就下載，違反護欄 5；
+      //   瀏覽器沒有手勢也不會出聲，先抓只是拖慢首屏。）
+      this.start({ deferFiles: true });
       if (!ctx) return;
       const unlock = () => {
         ctx?.resume?.();
+        beginLoading();
         window.removeEventListener('pointerdown', unlock, true);
         window.removeEventListener('keydown', unlock, true);
       };
       ctx.resume?.().catch?.(() => {});
-      if (ctx.state !== 'running') {
+      if (ctx.state === 'running') {
+        // 已經允許自動播放（例如同站先前互動過）：照舊立刻抓
+        beginLoading();
+      } else {
         window.addEventListener('pointerdown', unlock, true);
         window.addEventListener('keydown', unlock, true);
       }
     },
 
-    start() {
+    start({ deferFiles = false } = {}) {
       if (started) {
         ctx?.resume?.();
+        // 進入遊戲的手勢：標題畫面延後的檔案從這裡開始抓（want() 會略過已在抓的）
+        if (!deferFiles) beginLoading();
         return;
       }
       try {
@@ -1661,7 +1672,7 @@ export function createAudio({ volume = 0.5, muted = false, region = 'foundations
         started = true;
         armBell();
         // 檔案一律等到這個使用者手勢之後才開始抓（護欄 5：不拖慢第一個畫面）
-        beginLoading();
+        if (!deferFiles) beginLoading();
       } catch (err) {
         console.warn('[Promptasy] 環境音無法啟動：', err);
       }
